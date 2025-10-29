@@ -40,8 +40,7 @@ public class billingAddressAndShippingAddressTriggerHandler {
 					acc.ShippingPostalCode = acc.billingPostalCode;
 				}
 
-				updatedList.add(acc);
-
+				
 			}
 
 			
