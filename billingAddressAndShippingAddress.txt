@@ -1,0 +1,57 @@
+/*
+1) 1. Write a trigger on Account, when an account is inserted, automatically account billing address should populate into the account shipping address.
+
+*/
+
+
+trigger billingAddressAndShippingAddressTrigger on Account(before insert) {
+	
+
+	if (trigger.isBefore) {
+
+		if(trigger.isInsert) {
+
+			billingAddressAndShippingAddressTriggerHandler.handlerisInsert(Trigger.new);
+		}
+	}
+
+}
+
+
+//handler
+
+public class billingAddressAndShippingAddressTriggerHandler {
+	
+
+	public static void handlerisInsert(List<Account> newAccountList) {
+
+
+		try {
+
+			
+
+			for (Account acc : newAccountList) {
+
+				if (acc.billingStreet != null && acc.billingPostalCode != null && acc.billingCity != null) {
+
+					acc.shippingStreet = acc.billingStreet;
+					acc.shippingCity = acc.billingCity;
+					acc.ShippingCountry = acc.billingCountry;
+					acc.ShippingPostalCode = acc.billingPostalCode;
+				}
+
+				updatedList.add(acc);
+
+			}
+
+			
+
+
+
+		} catch(Exception e) {
+
+			System.debug('Error Message' + e.getMessage());
+		}
+	}
+
+}

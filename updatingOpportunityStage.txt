@@ -1,0 +1,59 @@
+/*
+2) Write a trigger on the Account when the Account is updated check all opportunities related to the account. Update all Opportunities Stage to close lost if an opportunity created date is greater than 30 days from today and stage not equal to close won.
+
+*/
+
+
+trigger accountOpportunityUpdateTrigger on account(after update) {
+	
+
+	if (trigger.isAfter) {
+
+		if (trigger.isUpdate) {
+
+			accountOpportunityUpdateTriggerHandler.isUpdateHandler(trigger.new);
+		}
+	}
+}
+
+//Handler
+
+public class accountOpportunityUpdateTriggerHandler{
+	
+
+	public static void isUpdateHandler(List<account> newAccountList) {
+
+
+		Set<Id> accountIds = new Set<Id>();
+
+		for(account acc : newAccountList) {
+			accountIds.add(acc.Id);
+		}
+
+		//To find current date
+		DateTime Day30 = System.now() - 30;
+
+		List<Opportunity> updatedOpportunityList = new List<Opportunity>();
+
+		List<Opportunity> opportunityList = [select id, accountId, stageName, createdDate, closedDate from opportunity where accountId IN : accountIds];
+
+		for (Opportunity opp: opportunityList) {
+
+			if (opp.createdDate < Day30 && opp.stageName != 'Closed Won') {
+
+				opp.ClosedDate = System.now();
+				opp.stageName = 'Closed Lost';  
+			}
+
+			updatedOpportunityList.add(opp);
+		}
+
+
+		if (updatedOpportunityList.size() > 0) {
+			update updatedOpportunityList;
+		}
+	}
+
+
+
+}
