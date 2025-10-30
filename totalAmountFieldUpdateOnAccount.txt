@@ -1,0 +1,57 @@
+/*
+4) 4. Once an Account will update then that Account will update with the total amount from All its Opportunities on the Account Level. The account field name would be ” Total Opportunity Amount “.
+*/
+
+
+trigger sumOfOpportunityAmountOnAccountTrigger on account (before update) {
+	
+
+		if (trigger.isBefore) {
+
+			if (trigger.isUpdate) {
+				sumOfOpportunityAmountOnAccountTriggerHandler.isUpdateHandler(trigger.new,Trigger.oldMap);
+			}
+		}
+}
+
+public class sumOfOpportunityAmountOnAccountTriggerHandler {
+		
+		public static void isUpdateHandler(List<Account>newAccountList,Map<Id,Account> oldAccountMap) {
+
+			Set<Id> accountIds = new set<Id>();
+
+			for (Account acc : newAccountList) {
+				accountIds.add(acc.id);
+			} 
+
+			List<AggregateResult> opportunityAmountList = [select AccountId,sum(amount)total from opportunity where 
+															accountId in : accountIds
+															group by accountId];
+
+			
+
+			Map<Id,Decimal> totalOpportunityAmount = new Map<Id,Decimal>();
+
+			for (AggregateResult ar : opportunityAmountList) {
+
+				Id accountId = (Id)ar.get('accountId');
+				Decimal totalAmount = (Decimal)ar.get('total');
+				totalOpportunityAmount.put(accountId,totalAmount);
+			}
+
+			for (Account acc: newAccountList) {
+
+				Decimal totalAmountOnOpportunity = totalOpportunityAmount.get(acc.Id);
+
+				if (totalAmountOnOpportunity != null) {
+					acc.Total_Opportunity_Amount__c = totalAmountOnOpportunity;
+				} else {
+					acc.Total_Opportunity_Amount__c = 0;
+				}
+
+			}
+
+
+			
+		}
+}

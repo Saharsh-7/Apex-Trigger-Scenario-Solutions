@@ -1,0 +1,67 @@
+/*
+
+3) Once an Account is inserted an email should go to the System Admin user with specified text below.
+	An account has been created and the name is “Account Name”.
+
+*/
+
+trigger emailNotificationOnAccountTrigger on account(after insert) {
+	
+
+	if (trigger.isAfter) {
+
+		if (trigger.isInsert) {
+
+			emailNotificationOnAccountTriggerHandler.handlerInserted(trigger.new);
+		}
+	}
+}
+
+//Handler
+
+public class emailNotificationOnAccountTriggerHandler {
+		
+		public static void handlerInserted(List<Account> newAccountList) {
+
+		try {
+
+			List<user> systemAdminEmail = [select email from user where profile.name = 'System Administrator' and isActive = true and email != null];
+
+			List<String> email = new List<String>();
+
+			for (User userTrav: systemAdminEmail) {
+				email.add(userTrav.email);
+			}
+
+			List<Messaging.SingleEmailMessage> emailAddress = new List<Messaging.SingleEmailMessage>();
+
+			For (Account acc: newAccountList) {
+
+				Messaging.SingleEmailMessage assignEmails = new Messaging.SingleEmailMessage();
+
+				if (acc.name != null) {
+					assignEmails.setToAddresses(email);
+					assignEmails.SetSubject('New Account Creation');
+					assignEmails.SetPlainTextBody('A new Account has been created and the Account Name is : ' + acc.name);
+				}
+
+				emailAddress.add(assignEmails);
+			}
+
+					if (emailAddress.size() > 0) {
+
+						Messaging.sendEmail(emailAddress);
+					}
+				
+				} catch(Exception e) {
+
+					System.debug(e.getMessage());
+				}
+
+
+
+		}
+
+
+		}
+			}
